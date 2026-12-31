@@ -1,0 +1,11 @@
+# Al subir una etiqueta «mapa-FECHA» con los trozos del mapa, los publica como descarga.
+name: Publicar mapa
+on: { push: { tags: ['mapa-*'] } }
+permissions: { contents: write }
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release create "$GITHUB_REF_NAME" espana-*.gz --verify-tag --title "$GITHUB_REF_NAME" --notes "Mapa de carreteras de España para calcular rutas de camión. Datos © colaboradores de OpenStreetMap, licencia ODbL - openstreetmap.org/copyright"
+        env: { GH_TOKEN: '${{ github.token }}' }
