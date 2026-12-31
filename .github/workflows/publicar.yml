@@ -1,0 +1,14 @@
+# Publica como descarga los trozos del mapa que hay en la etiqueta «mapa-FECHA» (al subirla, o a mano con «Run workflow»).
+name: Publicar mapa
+on:
+  push: { tags: ['mapa-*'] }
+  workflow_dispatch: { inputs: { etiqueta: { description: 'Etiqueta', required: true, default: 'mapa-2026-12-31' } } }
+permissions: { contents: write }
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ inputs.etiqueta || github.ref_name }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.etiqueta || github.ref }}' }
+      - run: gh release create "$TAG" espana-*.gz --verify-tag --title "$TAG" --notes "Mapa de carreteras de España para calcular rutas de camión. Datos © colaboradores de OpenStreetMap, licencia ODbL - openstreetmap.org/copyright"
